@@ -46,7 +46,7 @@ function attrOf(w){
 }
 const ovr=a=>{let s=0;for(const k of AK)s+=a[k]*ATTR[k][1];return s;};
 const rec=w=>`${w.w}-${w.lo}`;
-const GR={9:'Fr',10:'So',11:'Jr',12:'Sr'};
+const GR={6:'6th',7:'7th',8:'8th',9:'Fr',10:'So',11:'Jr',12:'Sr'};
 
 /* ---------- lineups ---------- */
 function lineup(pi){ let l=LU.get(pi); if(l) return l; l=Array(G.nw).fill(null); for(const w of G.P[pi].ro) if(!w.inj&&(!l[w.wt]||w.o>l[w.wt].o)) l[w.wt]=w;

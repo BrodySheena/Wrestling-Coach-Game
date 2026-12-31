@@ -1,9 +1,9 @@
 // Watching a bout: scoreboard, clock, mat view, commentary, stats and corner decisions.
 let LV=null;
 // a,b wrestlers; done(res) is called with the finished result
-function watch(a,b,title,done){
+function watch(a,b,title,done,o={}){
   const mi=a.sc===G.me&&a.a?0:b.sc===G.me&&b.a?1:-1, both=a.sc===G.me&&b.sc===G.me;
-  const m=new Match(mkFighter(a,0,b),mkFighter(b,0,a),{rules:G.ru,ask:both?null:mi});
+  const m=new Match(o.F?o.F[0]:mkFighter(a,0,b),o.F?o.F[1]:mkFighter(b,0,a),{len:o.len,rules:G.ru,ask:both?null:mi});
   LV={m,a,b,title,done,mi:both?-1:mi,sh:0,sp:G.set.spd,t:null,pos:-1,tw:0};
   $('#live').hidden=false; document.body.style.overflow='hidden'; drawLive(); tickLive();
 }
@@ -14,7 +14,7 @@ function skipLive(){ clearTimeout(LV.t); LV.m.run(); LV.sh=LV.m.log.length; upLi
 function closeLive(){ clearTimeout(LV.t); const {m,done}=LV; m.res.S=[m.F[0].s,m.F[1].s]; $('#live').hidden=true; document.body.style.overflow=''; LV=null; done(m.res); }
 function askLive(){ $('#ask').innerHTML=`<b>${esc(LV.m.F[LV.m.need].n)} has the choice.</b> ${['bottom','top','neutral'].map(c=>`<button class="btn p" data-a="lvPick" data-v="${c}">${c[0].toUpperCase()+c.slice(1)}</button>`).join('')} <span class="mut">Suggested: ${LV.m.want(LV.m.need)}</span>`; }
 const TAC=[['-1','Protect'],['0','Balanced'],['1','Attack']];
-function drawLive(){ const {a,b,title,mi}=LV, side=(w,c)=>`<div class="w ${c}"><div><b>${esc(w.n)}</b><small>${esc(PG(w.sc).n)}, ${GR[w.g]}, ${w.jv?'JV':rec(w)}${w.rk?`, No. ${w.rk} in ${G.st}`:''}</small></div><div class="pts" id="p${c}">0</div></div>`;
+function drawLive(){ const {a,b,title,mi}=LV, side=(w,c)=>`<div class="w ${c}"><div><b>${esc(w.n)}</b><small>${esc(w.clb||PG(w.sc).n)}, ${GR[w.g]}, ${w.jv?'JV':rec(w)}${w.rk?`, No. ${w.rk} in ${G.st}`:''}</small></div><div class="pts" id="p${c}">0</div></div>`;
   $('#live').innerHTML=`<div class="sb">${side(a,'g0')}<div class="ck"><span id="lper">Period 1</span><b id="lclk">2:00</b><span class="sm">${esc(title)}</span></div>${side(b,'r0')}</div>
   <div class="lv"><div class="pan mat">${matSvg()}</div><div class="pan"><h3>Commentary</h3><div class="feed" id="feed" aria-live="polite"></div></div>
   <div class="pan"><h3>Match timeline</h3><div id="flow"></div></div><div class="pan"><h3>Match statistics</h3><div class="cmp" id="lst"></div></div></div>
@@ -27,8 +27,8 @@ function upLive(){ const {m}=LV,l=m.log[Math.max(0,LV.sh-1)],end=m.done&&LV.sh>=
   const s=m.F.map(x=>x.s); $('#lst').innerHTML=[['Shots',x=>x.sh],['Takedowns',x=>x.td],['Escapes',x=>x.esc],['Reversals',x=>x.rev],['Near-fall points',x=>x.nf],['Time on top',x=>mmss(x.ride)],['Energy',(x,i)=>Math.round(m.F[i].en*100)+'%']].map(([n,g])=>`<div><b>${g(s[0],0)}</b><span>${n}</span><b>${g(s[1],1)}</b></div>`).join('')+'<p class="sm mut">Riding time is tracked here but earns no point in high school folkstyle.</p>';
   $('#flow').innerHTML=flowSvg(m,end); if(m.need==null) $('#ask').innerHTML=''; poseMat(l);
   if(end){ $('#ask').innerHTML=`<b>${esc(m.log[m.log.length-1].txt)}</b>`; const b=$('#lend'); b.textContent='Continue'; b.dataset.a='lvDone'; b.classList.add('p'); } }
-function flowSvg(m,end){ const f=m.flow,T=Math.max(360,m.el),mx=Math.max(8,...f.map(x=>Math.max(x[1],x[2]))),X=t=>34+t/T*548,Y=v=>116-v/mx*96,ln=(i)=>{let d=`M${X(0)} ${Y(0)}`,p=0;for(const x of f.slice(1)){d+=`H${X(x[0]).toFixed(1)}V${Y(x[i]).toFixed(1)}`;}return d+`H${X(m.el).toFixed(1)}`;};
-  return `<svg viewBox="0 0 600 140" role="img" aria-label="Score over time">${[0,120,240,360].map((t,i)=>`<path d="M${X(t)} 16V116" stroke="#34414f"/>${i<3?`<text x="${X(t)+5}" y="132" fill="#c1cbd6" font-size="12">Period ${i+1}</text>`:''}`).join('')}<path d="M34 116H582" stroke="#475565"/><text x="26" y="${Y(mx)+4}" fill="#c1cbd6" font-size="12" text-anchor="end">${mx}</text><text x="26" y="120" fill="#c1cbd6" font-size="12" text-anchor="end">0</text><path d="${ln(1)}" fill="none" stroke="#3fc47c" stroke-width="3"/><path d="${ln(2)}" fill="none" stroke="#ff7b72" stroke-width="3"/></svg>`; }
+function flowSvg(m,end){ const f=m.flow,T=Math.max(m.len*3,m.el),mx=Math.max(8,...f.map(x=>Math.max(x[1],x[2]))),X=t=>34+t/T*548,Y=v=>116-v/mx*96,ln=(i)=>{let d=`M${X(0)} ${Y(0)}`,p=0;for(const x of f.slice(1)){d+=`H${X(x[0]).toFixed(1)}V${Y(x[i]).toFixed(1)}`;}return d+`H${X(m.el).toFixed(1)}`;};
+  return `<svg viewBox="0 0 600 140" role="img" aria-label="Score over time">${[0,1,2,3].map(q=>q*m.len).map((t,i)=>`<path d="M${X(t)} 16V116" stroke="#34414f"/>${i<3?`<text x="${X(t)+5}" y="132" fill="#c1cbd6" font-size="12">Period ${i+1}</text>`:''}`).join('')}<path d="M34 116H582" stroke="#475565"/><text x="26" y="${Y(mx)+4}" fill="#c1cbd6" font-size="12" text-anchor="end">${mx}</text><text x="26" y="120" fill="#c1cbd6" font-size="12" text-anchor="end">0</text><path d="${ln(1)}" fill="none" stroke="#3fc47c" stroke-width="3"/><path d="${ln(2)}" fill="none" stroke="#ff7b72" stroke-width="3"/></svg>`; }
 /* top-down mat. Each wrestler has three poses: standing, on the mat, on his back */
 function body(c,d){ const skin=SKIN[Math.abs(d)%SKIN.length], S=`stroke="${skin}" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" fill="none"`, B='stroke="#1a1d22" stroke-width="10" stroke-linecap="round"';
   return `<g class="st"><path d="M-14 -13L-24 -15M-14 13L-22 17" ${B}/><path d="M-4 -11L-14 -13M-4 11L-14 13" ${S}/><path d="M4 -17L20 -20L31 -11M4 17L20 20L31 11" ${S}/><ellipse rx="13" ry="20" fill="${c}"/><path d="M-9 -9L9 -14M-9 9L9 14" stroke="#ffffff55" stroke-width="2.5"/><circle cx="13" r="9.5" fill="${skin}"/><path d="M6 -7A9.5 9.5 0 0 0 6 7L15 8.5A10 10 0 0 0 15 -8.5Z" fill="#2a2320"/></g>

@@ -13,9 +13,9 @@ const today=()=>G.ev.filter(e=>e.d===G.day&&!e.done);
 const zS=()=>({w:0,l:0,pin:0,tf:0,md:0,td:0,esc:0,rev:0,nf:0,pf:0,pa:0});
 function makeMine(w){
   const at={...attrOf(w)}; for(const k of AK) at[k]=+at[k].toFixed(1);
-  const L=wts(), lim=L[w.wt], lo=w.wt?L[w.wt-1]:lim-9, nat=+(w.wt===L.length-1?gauss(245,18):lo+(lim-lo)*(.35+R()*.95)).toFixed(1);
+  const L=wts(), lim=L[w.wt], lo=w.wt?L[w.wt-1]:lim-9, nat=w.nlb||+(w.wt===L.length-1?gauss(245,18):lo+(lim-lo)*(.35+R()*.95)).toFixed(1); delete w.nlb;
   const bf=w.wt===L.length-1?ri(16,26):7.5+R()*8;
-  Object.assign(w,{a:at,age:w.g+5+(R()<.4?1:0),ht:Math.round(clamp(59+Math.sqrt(nat-85)*1.05+gauss(0,1.4),59,78)),nat,min:+(nat*(1-bf/100)/.93).toFixed(1),bf:+bf.toFixed(1),cw:nat,
+  Object.assign(w,{a:at,age:w.g+5+(R()<.4?1:0),ht:Math.round(clamp(59+Math.sqrt(Math.max(0,nat-85))*1.05+gauss(0,1.4),59,78)),nat,min:+(nat*(1-bf/100)/.93).toFixed(1),bf:+bf.toFixed(1),cw:nat,
     yrs:clamp(Math.round((w.o-30)/6+gauss(0,1.5)),0,w.g+1),we:ri(35,95),co:ri(35,95),ld:clamp(Math.round(gauss(35+(w.g-9)*10,15)),5,99),conf:ri(45,68),ipr:ri(20,80),gpa:+clamp(gauss(3,.55),1.5,4).toFixed(2),fat:8,mor:ri(60,80),foc:'none',inel:0,rest:0,aw:w.aw||[],ot:[],S:zS(),J:zS(),C:w.C||[],M:[],rc:w.rc||[],wo:w.o});
   w.o=+ovr(at).toFixed(2); while(w.wt<L.length-1&&L[w.wt]<w.min) w.wt++; w.cw=Math.min(w.cw,L[L.length-1]);
 }
@@ -284,7 +284,8 @@ function newSeason(job){
   beginSeason();
 }
 function grow(w,camp){ const head=clamp((w.p-w.o)/12,.05,1.4),g=(1.6+w.we*.022)*head*camp*(.9+G.fac*.04); for(const k of AK) w.a[k]=Math.min(99,w.p+14,w.a[k]+g*(.6+R()*.8)+(k==='str'?1:0)); w.o=+ovr(w.a).toFixed(2); w.age++; w.yrs++;
-  w.nat=+(w.nat*(1+[0,0,.055,.04,.025][w.g-8]*(.4+R()*1.2))).toFixed(1); w.min=+(w.nat*(1-w.bf/100)/.93).toFixed(1); w.cw=w.nat; w.wt=Math.max(minCls(w),Math.min(G.nw-1,wts().findIndex(l=>l>=w.nat*.975)<0?G.nw-1:wts().findIndex(l=>l>=w.nat*.975)));
+  w.nat=+(w.nat*(1+[0,0,.055,.04,.025][w.g-8]*(.4+R()*1.2)*(w.nat<150?1+Math.min(1,(150-w.nat)/50):1))).toFixed(1);   // small kids hit growth spurts
+  w.min=+(w.nat*(1-w.bf/100)/.93).toFixed(1); w.cw=w.nat; w.wt=Math.max(minCls(w),Math.min(G.nw-1,wts().findIndex(l=>l>=w.nat*.975)<0?G.nw-1:wts().findIndex(l=>l>=w.nat*.975)));
   Object.assign(w,{ot:[],bt:0,S:zS(),J:zS(),M:[],fat:5,inel:0,rest:0,inj:0,wo:w.o,ld:Math.min(99,w.ld+ri(3,10)),conf:clamp(w.conf,45,75)}); }
 function alumni(){ G.coach.alum.forEach(a=>{ const yr=G.y-a.y; if(yr<1||yr>4) return; const c=COLLEGES[a.c],v=a.pt+yr*1.5+gauss(0,5),nd={D1:101,D2:89,D3:85,NAIA:86,JUCO:80}[c.d]; if((c.d!=='JUCO'||yr<=2)&&v>nd){ a.aa++; news('aa',`${a.n} (${a.sc} ${a.y+1}) earns All-American honors for ${c.n}.`); } }); }
 

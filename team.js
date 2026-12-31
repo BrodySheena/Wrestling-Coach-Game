@@ -29,6 +29,8 @@ function tasks(){ if(G.phase!=='season') return []; const T=[],q=lineupIssues(),
   const gp=mine().filter(w=>w.gpa<2.1&&!w.inel); if(gp.length&&!G.auto.grade) add(3,`${gp.length} wrestler${gp.length>1?'s are':' is'} close to failing`,gp.slice(0,5).map(w=>`${w.n} ${w.gpa.toFixed(2)}`).join(', '),['Let staff run study hall','duty','grade']);
   const ex=mine().flatMap(w=>w.com?[]:w.rc.filter(x=>x.of&&x.of.st==='open'&&x.of.x-wk()<=2).map(x=>[w,x])); if(ex.length) add(3,`${ex.length} college offer${ex.length>1?'s':''} about to expire`,[...new Set(ex.map(x=>x[0].n))].slice(0,4).join(', '),['Compare offers','goto','Recruiting|rec|Compare offers']);
   const w=woTips(); if(w.length) add(4,`${w.length} wrestle-off${w.length>1?'s':''} recommended`,w.slice(0,3).map(t=>`${L[t.i]}: ${t.s.n} vs ${t.c.n}`).join('. '),['See them','tab','Wrestle-Offs']);
+  if(dayOpen()) add(3,`Middle school ${MSD[wk()][0].replace('Middle School ','')} this week`,'Coach your club kids and win over families in the stands.',['Go','goto','Middle School|ms|Tournament day'],['Let staff go','tdskip','']);
+  if(dayLive()) add(1,'Finish the middle school tournament',`${dayD().nm}, ${MSR[dayD().rd].toLowerCase()}.`,['Go','goto','Middle School|ms|Tournament day']);
   if(G.op&&!G.auto.ms) add(5,`${G.op} middle school outreach left`,G.ms.men.length<maxMen()?`You can also mentor ${maxMen()-G.ms.men.length} more.`:'Use it before Sunday.',['Go','tab','Middle School'],['Let staff do it','duty','ms']);
   const sad=mine().filter(w=>w.mor<35); if(sad.length) add(5,`${sad.length} unhappy wrestler${sad.length>1?'s':''}`,sad.slice(0,4).map(w=>w.n).join(', '),['See them','goto','My Team|tf|Unhappy']);
   return T.sort((a,b)=>a.p-b.p); }
@@ -60,4 +62,6 @@ Object.assign(A,{
   easy:()=>{ setPlan('Taper'); toast('Easy week loaded. Set a new plan on the Practice page when they are fresh.'); render(); }, duty:k=>{ G.auto[k]=G.auto[k]?0:1; toast(`${DUTY[k][0]}: ${G.auto[k]?'your staff has it':'you have it'}.`); if(k==='ms'&&G.auto.ms){ const s=G.auto; G.auto={ms:1}; autoWeek(); G.auto=s; } render(); },
   rest2:v=>{ const w=W.get(+v); w.rest=w.rest?0:1; LU.clear(); render(); }, mvup:v=>{ const w=W.get(+v); setClass(w,w.wt+1); toast(`${w.n} moves up to ${wts()[w.wt]}.`); render(); }, study:v=>{ if(!G.talk) return; const w=W.get(+v); G.talk--; w.gpa=+Math.min(4,w.gpa+.06+R()*.08).toFixed(2); toast(`${w.n} is up to ${w.gpa.toFixed(2)}.`); render(); }
 });
-function migrate3(){ G.auto=G.auto||{...AUTO}; if(!G.ms) mkMS(); }
+function migrate3(){ G.auto=G.auto||{...AUTO}; if(!G.ms) mkMS();
+  // older saves: give club kids real body weights, keeping who is bigger than whom
+  const old=G.ms.kids.filter(k=>!k.lb); for(const g of [6,7,8]){ const l=old.filter(k=>k.g===g).sort((a,b)=>a.wt-b.wt),z=l.map(()=>msLb(g)).sort((a,b)=>a-b); l.forEach((k,i)=>{k.lb=z[i];k.wt=hsWt(k);}); } }

@@ -14,7 +14,7 @@ function fighter(d){
 class Match{
   constructor(A,B,o={}){
     this.F=[A,B]; this.o=o; this.ru=o.rules; this.log=o.quiet?null:[]; this.sc=[0,0];
-    this.per=1; this.clk=120; this.pos=-1; this.done=false; this.phase='reg'; this.toss=R()<.5?0:1; this.mom=0; this.flow=[[0,0,0]]; this.el=0; this.need=null;
+    this.len=o.len||120; this.per=1; this.clk=this.len; this.pos=-1; this.done=false; this.phase='reg'; this.toss=R()<.5?0:1; this.mom=0; this.flow=[[0,0,0]]; this.el=0; this.need=null;
     this.say('start',-1,'Wrestlers shake hands. Period 1 starts in neutral.');
   }
   v(i,k){const f=this.F[i]; return f.a[k]+f.f-(1-f.en)*26;}
@@ -34,7 +34,7 @@ class Match{
     const lead=this.sc[0]-this.sc[1];
     this.F.forEach(f=>f.en=Math.min(1,f.en+.05+f.a.con*.0004));
     if(this.phase==='reg'){
-      if(this.per<3){ this.per++; this.clk=120; this.say('period',-1,`Period ${this.per}.`); this.ask(this.per===2?this.toss:1-this.toss); return; }
+      if(this.per<3){ this.per++; this.clk=this.len; this.say('period',-1,`Period ${this.per}.`); this.ask(this.per===2?this.toss:1-this.toss); return; }
       if(lead){ this.dec(); return; }
       this.phase='sv'; this.per=4; this.clk=60; this.pos=-1; this.say('period',-1,'Tied after three. Sudden victory, one minute, first score wins.'); return;
     }
@@ -63,7 +63,7 @@ class Match{
     const i=R()<g[0]/(g[0]+g[1])?0:1, j=1-i, A=this.F[i], B=this.F[j];
     if(R()>.44+A.tac*.08){
       if(R()<.045+(1-A.en)*.05-A.tac*.02&&this.phase==='reg'){ this.stall(R()<.5?i:j); return; }
-      if(this.log&&R()<.4) this.say('info',i,pick([`${A.n} works for an underhook.`,`Both men hand fighting in the center.`,`${A.n} snaps the head and circles.`,`${B.n} gives ground, back to the center.`,`${A.n} fakes and resets.`]));
+      if(this.log&&R()<.4) this.say('info',i,pick([`${A.n} works for an underhook.`,`Both wrestlers hand fighting in the center.`,`${A.n} snaps the head and circles.`,`${B.n} gives ground, back to the center.`,`${A.n} fakes and resets.`]));
       return;
     }
     A.s.sh++;

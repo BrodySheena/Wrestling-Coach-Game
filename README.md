@@ -13,7 +13,7 @@ Open `index.html` in Chrome to play. Careers save in that browser after every ev
 - `coachstats.js`: Career History, with coach totals, all-time commits, best wrestlers and records
 - `rivals.js`: district rivals, opponent difficulty (EDGE), dual history, tournament fields, wrestle-off tips
 - `trophies.js`: trophy art and trophy case. `tourney.js`: tournament pages. `rankings.js`: rankings. `recruit.js`: college recruiting
-- `team.js`: dashboard, to-do list, My Team pages and staff duties. `middle.js`: the middle school program
+- `team.js`: dashboard, to-do list, My Team pages and staff duties. `middle.js`: the middle school program. `msday.js`: middle school tournament day
 - `picker.js`: the game's own drop-down menus
 - `ui.js`: every other screen. `live.js`: watching a bout. `style.css`: the look
 
